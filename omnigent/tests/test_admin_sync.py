@@ -8,7 +8,8 @@ Red proofs: the scenario checks are also run against broken copies of admin_sync
 (no session revocation, the Configuration tab always winning as in 0.1.28, a changed
 value never applied, no admin promotion, no sync at all as in 0.1.27, no password
 rules, no retired-default guard, no clearing of the option, no record of a matching
-value); each copy must fail at least one check.
+value); each copy must fail at least one check. The !secret checks likewise catch a
+reference cleared like a typed value and a secret's value that is not recorded.
 """
 import contextlib
 import importlib.util
@@ -425,7 +426,7 @@ class MainTests(unittest.TestCase):
         self.addCleanup(self.dir.cleanup)
         self.state_file = Path(self.dir.name) / "admin-sync.json"
 
-    def main(self, env, store=None, modules=None, state=None, supervisor=None):
+    def main(self, env, store=None, modules=None, state=None, supervisor=None, source=None):
         fake = FakeOmnigent(store if store is not None else FakeStore())
         if state is not None:
             self.state_file.write_text(state if isinstance(state, str) else json.dumps(state))
@@ -434,7 +435,7 @@ class MainTests(unittest.TestCase):
         err = io.StringIO()
         with patch.dict(os.environ, env, clear=True), patch.dict(sys.modules, modules or fake.modules), \
                 patch("urllib.request.build_opener", supervisor.build_opener), contextlib.redirect_stderr(err):
-            code = load().main()
+            code = load(source).main()
         return code, err.getvalue(), fake
 
     def recorded(self):
@@ -514,6 +515,55 @@ class MainTests(unittest.TestCase):
                                           "DATABASE_URL": "sqlite://", "OMNIGENT_ACCOUNTS_INIT_ADMIN_USERNAME": "woow"},
                                          next_store)
                 self.assertEqual(next_store.users["woow"]["hash"], fake_hash("typed-after-start-1"))
+
+    def secret_reference_failures(self, source=None):
+        """What goes wrong when admin_password refers to a secret in Home Assistant (!secret).
+
+        The Supervisor API returns the reference, while the add-on gets the secret's value from
+        /data/options.json, so the option cannot be cleared. With or without a record, the account
+        must keep a password set in Omnigent at every start until the value of the secret changes.
+        """
+        failures = []
+        env = {"DATABASE_URL": "sqlite://", "OMNIGENT_ACCOUNTS_INIT_ADMIN_USERNAME": "woow", "SUPERVISOR_TOKEN": "tok"}
+        options = {"admin_username": "woow", "admin_password": "!secret omnigent_admin"}
+        for state in (applied("woow", SECRET), None):
+            label = "with a record" if state else "without a record"
+            self.state_file.unlink(missing_ok=True)
+            store = FakeStore({"woow": {"is_admin": True, "hash": fake_hash("set-in-omnigent-1")}})
+            for start in ("first", "second"):
+                supervisor = FakeSupervisor(options)
+                code, out, _ = self.main({**env, "OMNIGENT_ADMIN_PASSWORD": SECRET}, store,
+                                         state=state if start == "first" else None, supervisor=supervisor,
+                                         source=source)
+                if code or store.writes or "refers to a secret" not in out:
+                    failures.append(f"{label}, {start} start: the password set in Omnigent was not kept")
+                if [r[0] for r in supervisor.requests] != ["GET"] or supervisor.options != options:
+                    failures.append(f"{label}, {start} start: the reference on the Configuration tab changed")
+                if SECRET in out:
+                    failures.append(f"{label}, {start} start: the log shows the secret's value")
+            # The owner changes the value of the secret in secrets.yaml:
+            self.main({**env, "OMNIGENT_ADMIN_PASSWORD": "new-secret-value-1"}, store,
+                      supervisor=FakeSupervisor(options), source=source)
+            if store.users["woow"]["hash"] != fake_hash("new-secret-value-1"):
+                failures.append(f"{label}: a new value of the secret was not applied")
+        return failures
+
+    def test_a_secret_reference_is_kept_and_a_new_value_of_the_secret_applied(self):
+        self.assertEqual(self.secret_reference_failures(), [])
+
+    def test_red_proofs_of_the_secret_reference(self):
+        source = SYNC.read_text()
+        mutants = {
+            "a secret reference is cleared like a typed value": ('        if current.startswith("!secret "):\n',
+                                                                 "        if False:\n"),
+            "the value of the secret is not recorded": ("                    write_state(state_file, seen)\n",
+                                                        "                    pass\n"),
+        }
+        for label, (old, new) in mutants.items():
+            with self.subTest(label):
+                self.assertEqual(source.count(old), 1, "harness: admin_sync.py changed; update this mutant")
+                self.assertNotEqual(self.secret_reference_failures(source.replace(old, new)), [],
+                                    f"the checks did not catch: {label}")
 
     def test_a_failed_clear_only_warns_and_keeps_the_record(self):
         store = FakeStore({"woow": {"is_admin": True, "hash": fake_hash("set-in-omnigent-1")}})

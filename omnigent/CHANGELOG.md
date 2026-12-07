@@ -9,6 +9,10 @@
   it, and the add-on empties `admin_password` on the Configuration tab, which
   cannot show a password set inside Omnigent. To set the password from the
   Configuration tab again, type one there and restart.
+- An `admin_password` that refers to a secret (`!secret name`) is left as it
+  is: a password changed inside Omnigent is kept until the value of that
+  secret in `secrets.yaml` changes, and the new value is applied at the next
+  start.
 - The add-on decides at start: save on the Configuration tab and restart right
   away. It records the value it last applied as a password hash in
   `/data/admin-sync.json` (part of backups; never the password).

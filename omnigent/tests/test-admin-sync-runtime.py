@@ -154,9 +154,10 @@ def main():
     threading.Thread(target=supervisor.serve_forever, daemon=True).start()
     supervisor_url = f"http://127.0.0.1:{supervisor.server_address[1]}"
 
-    def sync(username, password, *, rc=0, database_url=database):
-        # What the Configuration tab holds at this start.
-        supervisor.options = {"admin_username": username, "admin_password": password,
+    def sync(username, password, *, rc=0, database_url=database, option=None):
+        # What the Configuration tab holds at this start. *option* is the admin_password the
+        # Supervisor API returns when it is not the value the add-on gets (a !secret reference).
+        supervisor.options = {"admin_username": username, "admin_password": password if option is None else option,
                               "mcp_public_base_url": public_base}
         env = {**clean, "HOME": str(root / "runtime"), "OMNIGENT_ADMIN_USERNAME": username,
                "OMNIGENT_ACCOUNTS_INIT_ADMIN_USERNAME": username, "OMNIGENT_ADMIN_PASSWORD": password,
@@ -254,6 +255,27 @@ def main():
         out = sync("sync-admin", pw_b)
         ok("a matching password is recorded again", "nothing was changed" in out
            and json.loads(state_file.read_text())["username"] == "sync-admin")
+
+        # admin_password refers to a secret in Home Assistant (!secret): the add-on gets the
+        # value of the secret, while the Supervisor API returns the reference.
+        reference = "!secret omnigent_admin"
+        for record in ("with a record", "without a record"):
+            if record == "without a record":
+                state_file.unlink()
+            pw_omnigent, pw_secret = secrets.token_urlsafe(18), secrets.token_urlsafe(18)
+            signed_in("sync-admin", pw_b).ok("POST", "/auth/users/me/password",
+                                              {"old_password": pw_b, "new_password": pw_omnigent})
+            out = sync("sync-admin", pw_b, option=reference) + sync("sync-admin", pw_b, option=reference)
+            ok(f"admin_password refers to a secret ({record}): a password changed in Omnigent is kept at "
+               "every start, and the reference stays on the Configuration tab",
+               out.count("refers to a secret") == 2 and login_status("sync-admin", pw_omnigent) == 200
+               and login_status("sync-admin", pw_b) == 401 and supervisor.options.get("admin_password") == reference)
+            out = sync("sync-admin", pw_secret, option=reference)
+            ok(f"admin_password refers to a secret ({record}): a new value of the secret is applied",
+               "set the password of 'sync-admin'" in out and login_status("sync-admin", pw_secret) == 200
+               and login_status("sync-admin", pw_omnigent) == 401)
+            sync("sync-admin", pw_b)  # back to the typed value the later steps use
+
         ok("the record holds a password hash, never the password",
            pw_b not in state_file.read_text() and state_file.stat().st_mode & 0o777 == 0o600)
 

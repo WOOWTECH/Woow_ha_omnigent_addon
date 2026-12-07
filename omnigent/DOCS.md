@@ -62,7 +62,10 @@ after the server is up, the add-on compares the options with the account:
   cannot show a password set inside Omnigent (Omnigent stores only a hash of
   it). While the option is empty the account keeps its password. To set the
   password from the Configuration tab again, type one there (even the earlier
-  one), **Save** and **Restart**.
+  one), **Save** and **Restart**. An `admin_password` that refers to a secret
+  (`!secret name`) is left as it is: the account keeps its password until the
+  value of that secret in `secrets.yaml` changes, and the new value is applied
+  at the next start.
 
 A new password needs 8 to 1024 characters, as in Omnigent. If the options
 cannot be applied (for example a shorter password), the add-on stops and the

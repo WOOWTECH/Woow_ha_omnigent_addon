@@ -23,7 +23,9 @@ whichever side changed the password last wins:
                                                          show a password set in Omnigent
 
 The account is also made an admin if it is not one. An empty admin_password keeps the
-account's password; a password typed there later is applied, even one used before.
+account's password; a password typed there later is applied, even one used before. An
+admin_password that refers to a secret in Home Assistant (!secret) is not cleared: the
+account keeps a password set in Omnigent until the value of that secret changes.
 
 The value last applied is recorded in /data/admin-sync.json as an Omnigent password
 hash, never the password. Without that record (the first start after updating from
@@ -233,7 +235,8 @@ def clear_password_option(expected: str) -> str:
     """Set admin_password to "" through the Supervisor API, if it still holds *expected*.
 
     Returns "cleared", "changed" (the option was changed after this start: it is applied at
-    the next start) or "failed". Neither the options nor any error text are logged.
+    the next start), "secret" (the option refers to a secret in Home Assistant, which is left
+    as it is) or "failed". Neither the options nor any error text are logged.
     """
     token = os.environ.get("SUPERVISOR_TOKEN", "")
     if not token:
@@ -257,6 +260,10 @@ def clear_password_option(expected: str) -> str:
         if not isinstance(options, dict):
             return "failed"
         current = str(options.get("admin_password") or "")
+        if current.startswith("!secret "):
+            # The Supervisor API returns the reference; the add-on got the value from secrets.yaml,
+            # which only the owner changes.
+            return "secret"
         if not hmac.compare_digest(current.encode("utf-8", "surrogateescape"),
                                    expected.encode("utf-8", "surrogateescape")):
             return "changed"
@@ -359,6 +366,19 @@ def main() -> int:
                 "as it is: it is applied at the next start.")
             # That value is the latest change: the next start must treat it as new.
             write_state(state_file, CLEARED)
+        elif outcome == "secret":
+            log("admin_password refers to a secret in Home Assistant (!secret), which the add-on does not "
+                "empty. The account keeps its password until the value of that secret changes; a new value "
+                "is applied at the next start.")
+            if not applied_before(state, username, password, password_matches):
+                # Record the secret's value as applied, so later starts keep the account's password too.
+                try:
+                    seen = {"username": username, "password_hash": hash_password(password)}
+                except Exception as error:  # noqa: BLE001 - report the type only
+                    log(f"WARNING: could not record admin_password ({type(error).__name__}); the next start "
+                        "tries again.")
+                else:
+                    write_state(state_file, seen)
         else:
             log("WARNING: could not clear admin_password on the Configuration tab through the Supervisor "
                 "API; the account keeps its password, and the next start tries again.")
