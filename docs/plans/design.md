@@ -34,13 +34,14 @@ init-addon-config  ─┐
                     ├─▶ init-postgres ─▶ svc-postgres ─┐
                                                         ├─▶ init-omnigent-config
                                                         │      ▼
-                                                        │   svc-omnigent-server ─┬─▶ init-admin-claim
+                                                        │   svc-omnigent-server ─┬─▶ init-admin-claim ─▶ init-admin-sync
                                                         │                        └─▶ nginx
 ```
 
-All 4 oneshots + 3 longruns live under `rootfs/etc/s6-overlay/s6-rc.d/`.
-`user/contents.d/` enumerates the 7 bundle members. Dependency ordering
-via `dependencies.d/`.
+All 5 oneshots + 3 longruns live under `rootfs/etc/s6-overlay/s6-rc.d/`.
+`user/contents.d/` enumerates the 8 bundle members. Dependency ordering
+via `dependencies.d/`. `init-admin-sync` (0.1.28) makes the admin account match
+`admin_username` / `admin_password` at every start.
 
 ## Networking
 
