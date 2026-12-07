@@ -40,8 +40,11 @@ init-addon-config  ─┐
 
 All 5 oneshots + 3 longruns live under `rootfs/etc/s6-overlay/s6-rc.d/`.
 `user/contents.d/` enumerates the 8 bundle members. Dependency ordering
-via `dependencies.d/`. `init-admin-sync` (0.1.28) makes the admin account match
-`admin_username` / `admin_password` at every start.
+via `dependencies.d/`. `init-admin-sync` (0.1.28) applies a changed
+`admin_username` / `admin_password` to the admin account; since 0.1.29 a
+password changed inside Omnigent later is kept (the later change wins) and
+`admin_password` is emptied through the Supervisor API. The value last applied
+is recorded as a password hash in `/data/admin-sync.json`.
 
 ## Networking
 
