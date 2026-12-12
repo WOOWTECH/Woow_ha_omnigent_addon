@@ -2,12 +2,17 @@
 
 ## 0.1.31
 
-- 設定頁有中文了：新增 `translations/en.yaml` 與 `zh-Hant.yaml`。六個選項
-  （管理員帳號、管理員密碼、對外網址、MCP 對外網址、功能旗標、額外環境變數）
-  與 8000 埠都有名稱與說明，寫明改了會怎樣、何時生效，不再只顯示原始鍵名。
-  名稱與 Cockpit、PaaS 的 Omnigent 設定頁用同一套用語。
-- 選項的鍵名、型別與預設值都沒變，既有設定照用。伺服器（Omnigent 0.23.0）與
-  資料庫不變，不跑任何 migration；Ingress 的資產網址更新為 0.1.30。
+- The Configuration tab shows a name and a description for every option
+  instead of the raw key, in English and Traditional Chinese
+  (`translations/en.yaml` and `translations/zh-Hant.yaml`): admin username,
+  admin password, public URL, MCP public URL, feature flags and extra
+  environment variables (with the name and value of each item), and port 8000.
+  Each description says what a change does and when it takes effect. The
+  names are the ones the Omnigent settings pages on Cockpit and the WOOW PaaS
+  use.
+- Option keys, types and defaults are unchanged, so existing settings keep
+  working. The server (Omnigent 0.23.0) and its database stay the same; no
+  migration runs. Ingress asset URLs are refreshed for 0.1.31.
 
 ## 0.1.30
 
