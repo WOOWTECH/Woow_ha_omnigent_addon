@@ -33,7 +33,7 @@ BASELINE_CONFIG_SHA256 = "35ea5d75b7b24c02207b25bb3bb17ea86a4dd00a907f4175103ef9
 BASELINE_IMAGE = "ghcr.io/woowtech/woow-ha-omnigent-amd64@sha256:5589f65ef8d7dac0adc571ad6fbbdb6d6f10d6a6e1897de09f440a0428ce1250"
 BASELINE_MIGRATION = "zb4c5d6e7f80"
 # 這張 PR 的 add-on 版本，必須等於 config.yaml 的 version。
-CANDIDATE_VERSION = "0.1.32"
+CANDIDATE_VERSION = "0.1.33"
 REGISTRY_IMAGE = "registry:2@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373"
 IMAGE_TAG = "upgrade-comparison/woow-omnigent:new"
 HA_PORTS = (18080, 18123)
