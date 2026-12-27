@@ -5,22 +5,22 @@
     "woow-omnigent": {
       "id": "woow-omnigent",
       "name": "Woow Omnigent",
-      "version": "0.1.31",
+      "version": "0.1.32",
       "repository": "WOOWTECH/Woow_ha_omnigent_addon",
-      "source_sha": "2b116b3d089dc395278e28d8642ccb18a0d0d76d",
+      "source_sha": "73bee1370970c51f30b67c36d19b64d9c4c9e159",
       "source_path": "omnigent",
       "config_file": "config.yaml",
-      "config_sha256": "sha256:35ea5d75b7b24c02207b25bb3bb17ea86a4dd00a907f4175103ef944b6a8cd65",
-      "archive_sha256": "sha256:13c6c406a8ac3f26acf732817681476381855123d6ac5e03799b7e8f66c6ade5",
-      "context_fingerprint": "sha256:d7145e2b3176f087ae36ec3256d3df20ad3decf5d538c8adb8b1ff58818fa5da",
-      "material_fingerprint": "sha256:38779af9ea0fcedaf42f7d364dc18c064ccdaa7de1f0a6a75c970a2e88850ffb",
+      "config_sha256": "sha256:1caa5e341e2f786e2db9aae56a07ec9f4f94328272da07433aebe9c18b2e828f",
+      "archive_sha256": "sha256:fe4da6b8f2e4dbd371df26ee14aa52861ddb5eafaff330531e61e7d6f0e388a1",
+      "context_fingerprint": "sha256:aa09c9d034e6fee6869a362dc31857e6702c10d6f500558b158155bfadcee015",
+      "material_fingerprint": "sha256:d2f7fb9fa991f67dc87bf9c7e17239266984eb28f0ce1119d88c485eb9c3742e",
       "architectures": [
         "amd64",
         "aarch64"
       ],
       "config": {
         "name": "Woow Omnigent",
-        "version": "0.1.31",
+        "version": "0.1.32",
         "slug": "woow-omnigent",
         "image": "ghcr.io/woowtech/woow-ha-omnigent-{arch}",
         "description": "Omnigent 0.23.0 meta-harness — orchestration server + bundled Postgres. External runners (pi / claude / codex / …) register from wherever via `omnigent host --server http://homeassistant.local:8000`. HTTP for LAN; pair with the Cloudflared add-on for HTTPS.",
@@ -89,21 +89,21 @@
       "source_build_supported": true,
       "images": {
         "amd64": {
-          "reference": "ghcr.io/woowtech/woow-ha-omnigent-amd64:0.1.31",
-          "index_digest": "sha256:5589f65ef8d7dac0adc571ad6fbbdb6d6f10d6a6e1897de09f440a0428ce1250",
-          "digest": "sha256:71564b103d960abb23a3bf2bbdd438bc8b19486e02e4d087f3954f92ad63840b",
+          "reference": "ghcr.io/woowtech/woow-ha-omnigent-amd64:0.1.32",
+          "index_digest": "sha256:e5ace4479111d5b99dfdcb3262c4ab1399f0afa738e19e288612edbe8f72758e",
+          "digest": "sha256:eaa1d52e0796f1c18d6274b1c6438a044c9aafa1ffe85adc66f37fff8166957c",
           "source_revision": "164c61f071d5598a9f8d7b4def278b66e906bfe3"
         },
         "aarch64": {
-          "reference": "ghcr.io/woowtech/woow-ha-omnigent-aarch64:0.1.31",
-          "index_digest": "sha256:6057ce45b257ef6f7254f1494861517e0b4ac00f9b90e4992778ec91a5971837",
-          "digest": "sha256:11a64ee37ff7de87c98d1db5feef8c5e1131865f7030a06f4bd290c4182ede57",
+          "reference": "ghcr.io/woowtech/woow-ha-omnigent-aarch64:0.1.32",
+          "index_digest": "sha256:70a2b887bcf73d0cd4aa30a47ca004acfaa666b6507ac7836dcaa181374deb1b",
+          "digest": "sha256:9c5cce9a84082e4dfb88852539a665dc373855f645c7892d7ed13b96a5bb7bea",
           "source_revision": "164c61f071d5598a9f8d7b4def278b66e906bfe3"
         }
       },
       "delivery": "published-image",
       "validation": "manifest+architecture-images+configured-CI",
-      "publisher_run_id": "48922272070",
+      "publisher_run_id": "52126145481",
       "channel": "stable"
     }
   }
